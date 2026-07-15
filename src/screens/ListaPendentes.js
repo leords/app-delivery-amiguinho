@@ -1,4 +1,3 @@
-// screens/SalesDay.js
 import { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -34,17 +33,19 @@ const cores = {
 };
 
 export default function ListaPendentes() {
-
+  // Estados
   const [pedidos, setPedidos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState("");
 
+  // Setando datas do dia atual
   const inicio = dataFormatadaCalendario();
   const fim = dataFormatadaCalendario();
 
   const navegacao = useNavigation();
 
+  // Carregar pedidos
   async function carregarPedidos() {
     try {
       setErro("");
@@ -64,13 +65,14 @@ export default function ListaPendentes() {
     }
   }
 
+  // Chamar carregar pedidos
   useFocusEffect(
     useCallback(() => {
        carregarPedidos();
      }, [])
   )
 
-
+  // Atualizar lista de pedidos
   const aoAtualizar = useCallback(() => {
     setAtualizando(true);
     carregarPedidos();
@@ -137,7 +139,6 @@ export default function ListaPendentes() {
 const estilos = StyleSheet.create({
   container: {
     flex: 1,
-    
   },
 
   cabecalho: {
@@ -156,6 +157,7 @@ const estilos = StyleSheet.create({
     flexDirection: 'row',
     gap: 10
   },
+
   cabecalhoB: {
     width: '28%',
     display: 'flex',

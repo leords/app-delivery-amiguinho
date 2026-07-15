@@ -3,17 +3,22 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 
 const cores = {
+  // Laranja
   orange: "#ff8c00",
   orangeLight: "#fff3e0",
   orangeMid: "#ffd699",
-
+  // Azul
   blue: "#2b5cb8",
   blueLight:'#c1d4f8',
   blueMid: '#577bbe',
-
+  // Verde
   green: "#1f8825",
   greenLight:'#d1fad3',
   greenMid: '#66aa69',
+  // Vermelho
+  red: "#e41212",
+  redLight:'#f0bebe',
+  redMid: '#ca5454',
 
   gray900: "#1a1f2e",
   gray700: "#495057",
@@ -50,8 +55,9 @@ export default function CardPedido({ pedido, onPress }) {
           <FontAwesome name="clock-o" size={13} color={cores.gray500} />
           <Text style={estilos.data}>{formatarData(data)}</Text>
         </View>
-        <View style={ pedido.status === 'pendente' ? estilos.badgePendente : pedido.status === 'carregado' ? estilos.badgeCarregado : estilos.badgeFinalizado } >
-          <Text style={ pedido.status === 'pendente' ? estilos.badgeTextoPendente : pedido.status === 'carregado' ? estilos.badgeTextoCarregado : estilos.badgeTextoFinalizado}>
+        <View style={ pedido.status === 'pendente' ? estilos.badgePendente : pedido.status === 'carregado' ? estilos.badgeCarregado : pedido.status === 'cancelado' ? estilos.badgeCancelado : estilos.badgeFinalizado } >
+          
+          <Text style={ pedido.status === 'pendente' ? estilos.badgeTextoPendente : pedido.status === 'carregado' ? estilos.badgeTextoCarregado : pedido.status === 'cancelado' ? estilos.badgeTextoCancelado : estilos.badgeTextoFinalizado}>
             {pedido.status === 'pendente' ? 'PENDENTE' : pedido.status === 'carregado' ? 'CARREGADO' : pedido.status === 'cancelado' ? 'CANCELADO' : 'FINALIZADO'}
             </Text>
         </View>
@@ -75,7 +81,7 @@ export default function CardPedido({ pedido, onPress }) {
           <FontAwesome name="credit-card" size={13} color={cores.gray500} />
           <Text style={estilos.pagamento}>{formaPagamento.nome}</Text>
         </View>
-        <Text style={[ pedido.status === 'pendente' ? estilos.totalPendente : pedido.status === 'carregado' ? estilos.totalCarregado : estilos.totalFinalizado ]}>{formatarMoeda(total)}</Text>
+        <Text style={[ pedido.status === 'pendente' ? estilos.totalPendente : pedido.status === 'carregado' ? estilos.totalCarregado : pedido.status === 'cancelado' ? estilos.totalCancelado : estilos.totalFinalizado ]}>{formatarMoeda(total)}</Text>
       </View>
 
       
@@ -142,6 +148,15 @@ const estilos = StyleSheet.create({
     borderRadius: 6,
   },
 
+  badgeCancelado: {
+    backgroundColor: cores.redLight,
+    borderColor: cores.red,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+
   badgeTextoPendente: {
     color: cores.orange,
     fontSize: 10,
@@ -160,9 +175,15 @@ const estilos = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 0.5,
   },
+  badgeTextoCancelado: {
+    color: cores.red,
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+  },
 
   nomeCliente: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "800",
     color: cores.gray900,
     marginBottom: 6,
@@ -233,5 +254,10 @@ const estilos = StyleSheet.create({
     fontWeight: "800",
     color: cores.blue,
   },
+  totalCancelado: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: cores.red,
+  }
   
 });

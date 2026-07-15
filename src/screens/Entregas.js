@@ -106,7 +106,7 @@ const estilos = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  // ✅ Borda inferior aplicada no botão (TouchableOpacity), não no Text
+  // Borda inferior aplicada no botão (TouchableOpacity), não no Text
   botaoAbaSelecionada: {
     borderBottomWidth: 2,
     borderBottomColor: cores.orange,
@@ -115,7 +115,7 @@ const estilos = StyleSheet.create({
     fontSize: 14,
     color: cores.gray500,
   },
-  // ✅ fontWeight como string, color no Text
+
   textoAbaSelecionada: {
     color: cores.orange,
     fontWeight: "600",

@@ -1,18 +1,25 @@
 // API/pedido/buscarPedidosCarregados.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { api } from "../../src/utils/conexaoAxios";
+import {api} from "../../src/utils/conexaoAxios";
 import { parseISO } from 'date-fns'
 
-export const finalizarPedido = async (params = {}) => {
+export const finalizarPedido = async ({  
+  uuid, 
+  status, 
+  lat, 
+  long, 
+  precisao, 
+  formaPagamentoId
+}) => {
   const token = await AsyncStorage.getItem("token");
 
+  console.log('ID na REQ: ', formaPagamentoId)
+
   try {
-    const resposta = await api.patch("/finalizar-pedido-delivery", {
-      params,
-      headers: { 
-        Authorization: `Bearer ${token}` 
-      },
-    });
+    const resposta = await api.patch(`/finalizar-pedido-delivery/${uuid}`, 
+      { status, lat, long, precisao, formaPagamentoId },
+      { headers: { Authorization: `Bearer ${token}` }},
+    );
 
     return resposta.data;
   } catch (error) {

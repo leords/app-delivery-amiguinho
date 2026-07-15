@@ -43,6 +43,7 @@ export default function Cabecalho() {
           <FontAwesome name="sign-out" size={18} color={cores.red} />
         </TouchableOpacity>
       </View>
+
     </View>
   );
 }
@@ -54,7 +55,6 @@ const estilos = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 20,
-    // ✅ marginTop removido daqui — responsabilidade de cada tela
     marginTop: Platform.OS === "android" ? 15 : 0,
   },
   lado: {

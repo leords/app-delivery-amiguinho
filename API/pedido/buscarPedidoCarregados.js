@@ -1,6 +1,6 @@
 // API/pedido/buscarPedidosCarregados.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { api } from "../../src/utils/conexaoAxios";
+import {api} from "../../src/utils/conexaoAxios";
 import { parseISO } from 'date-fns'
 
 export const buscarPedidosCarregados = async (params = {}) => {

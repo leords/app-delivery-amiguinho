@@ -12,18 +12,11 @@ export const FormaPagamentosProvider = ({ children }) => {
       try {
         const data = await buscarFormasPagamento()
 
-        console.log('DATA: ', data)
-        
-        const mapa = {};
-        data.forEach((p) => {
-          mapa[p.id] = p;
-        });
-
-        setFormasPagamentoMap(mapa);
+        setFormasPagamentoMap(data);
       } catch (error) {
         console.error("Erro ao carregar formas de pagamentos:", error);
       } finally {
-        setCarregandoFormasPagamento(false); // ✅ corrigido
+        setCarregandoFormasPagamento(false); 
       }
     }
 

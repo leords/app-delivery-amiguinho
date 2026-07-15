@@ -17,7 +17,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { authLogin } from "../../API/pedido/authLogin";
 import { usarAuth } from '../context/AuthContext'
 
-
 const cores = {
   orange: "#ff8c00",
   orangeLight: "#fff3e0",
@@ -36,6 +35,7 @@ const cores = {
 export default function Login() {
   const navegacao = useNavigation();
 
+  // Estados
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -43,8 +43,10 @@ export default function Login() {
   const [erro, setErro] = useState("");
   const [focado, setFocado] = useState(null);
 
+  // Hook
   const { login } = usarAuth();
 
+  // Função de autenticação
   async function realizarLogin() {
     setErro("");
     if (!usuario || !senha) {
@@ -55,6 +57,7 @@ export default function Login() {
     try {
       const resposta = await authLogin({ usuario, senha });
       login(resposta);
+
     } catch (e) {
       setErro(e.message || "Usuário ou senha inválidos");
     } finally {

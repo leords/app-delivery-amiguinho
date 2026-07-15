@@ -1,4 +1,3 @@
-// screens/SalesDay.js
 import { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -20,7 +19,6 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import TituloLista from "../components/TituloPagina";
 import { useFrameCallback } from "react-native-reanimated";
 
-
 const cores = {
   orange: "#ff8c00",
   gray900: "#1a1f2e",
@@ -35,15 +33,16 @@ const cores = {
 };
 
 export default function ListaCarregados() {
+  //Estados
   const [pedidos, setPedidos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState("");
 
+  // Setando datas do dia atual
   const inicio = dataFormatadaCalendario();
   const fim = dataFormatadaCalendario();
   
-
   const navegacao = useNavigation();
 
 // Carregar Pedidos
@@ -58,7 +57,6 @@ export default function ListaCarregados() {
       });
       setPedidos(dados);
 
-      console.log('Dados: ', dados)
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -67,13 +65,14 @@ export default function ListaCarregados() {
     }
   }
 
-    useFocusEffect(
+// chamar carregar pedidos
+  useFocusEffect(
       useCallback(() => {
          carregarPedidos();
        }, [])
-    )
+  )
 
-
+// Atualizar lista de pedidos
   const aoAtualizar = useCallback(() => {
     setAtualizando(true);
     carregarPedidos();

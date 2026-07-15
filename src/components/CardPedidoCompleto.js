@@ -1,5 +1,5 @@
 // components/CardPedido.js
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Modal, FlatList } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Modal, FlatList, ActivityIndicator } from "react-native";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useState } from "react";
 import { usarProdutos } from "../context/ProdutosContext"
@@ -58,7 +58,7 @@ function formatarMoeda(valor) {
 // Componente Principal
 export default function CardPedidoCompleto({ route }) {
     const { pedido } = route.params;
-    console.log('pedido: ', pedido)
+   
     const { uuid, cliente, itens, total, data, formaPagamento, status } = pedido;
     const { produtosMap } = usarProdutos();
     const { formasPagamentoMap } = usarFormasPagamento();
@@ -69,27 +69,30 @@ export default function CardPedidoCompleto({ route }) {
     const [lat, setLat] = useState("")
     const [long, setLong] = useState("")
     const [precisao, setPrecisao] = useState("")
+    const [carregando, setCarregando] = useState(false)
 
     const navegacao = useNavigation();
+
 
   const badge = BADGE_CONFIG[pedido.status] ?? BADGE_CONFIG.pendente;
 
   // Captura GPS
   async function capturarLocalizacao() {
     const { status } = await Location.requestForegroundPermissionsAsync();
-  
+
     if (status !== "granted") {
       throw new Error("Permissão de localização negada.");
     }
-  
+
     const location = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
     });
 
-    setLat(location.coords.latitude)
-    setLong(location.coords.longitude)
-    setPrecisao(location.coords.accuracy)
-
+    return {
+      lat: location.coords.latitude,
+      long: location.coords.longitude,
+      precisao: location.coords.accuracy,
+    };
   }
 
   // Confirmação de carregamento
@@ -107,6 +110,7 @@ export default function CardPedidoCompleto({ route }) {
     );
   }
 
+  // Carregar pedido
     async function handleCarregar() {
 
       const resultado = await carregarPedido(pedido.uuid)
@@ -120,22 +124,36 @@ export default function CardPedidoCompleto({ route }) {
 
   // Finalizar pedido (entregue / cancelado)
   async function handleFinalizar() {
-    await finalizarPedido({
-      uuid: pedido.uuid,
-      status: statusSelecionado,
-      lat: lat,
-      long: long,
-      precisao: precisao,
-      formaPagamentoId: formaSelecionada.id,
+    try {
+      setCarregando(true);
 
-    });
-    setModalFinalizarVisivel(false);
+      const { lat, long, precisao } = await capturarLocalizacao();
+
+      await finalizarPedido({
+        uuid: pedido.uuid,
+        status: statusSelecionado,
+        lat,
+        long,
+        precisao,
+        formaPagamentoId: formaSelecionada.id,
+      });
+
+      setModalFinalizarVisivel(false);
+      navegacao.goBack();
+
+    } catch (error) {
+
+      Alert.alert("Erro", error);
+    } finally {
+      setCarregando(false);
+    }
   }
+
 
   return (
       <View style={estilos.container}>
         <Cabecalho />
-    <View style={estilos.corpo}>
+        <View style={estilos.corpo}>
 
         {/* DATA E STATUS */}
         <View style={estilos.cabecalho}>
@@ -156,7 +174,7 @@ export default function CardPedidoCompleto({ route }) {
         
         <View style={estilos.card}>
 
-          {/* Endereço */}
+          {/* ENDEREÇO */}
           <View style={estilos.linhaInfo}>
               <FontAwesome name="map-marker" size={13} color={cores.gray500} />
               <Text style={estilos.textoInfo} numberOfLines={2}>
@@ -165,7 +183,7 @@ export default function CardPedidoCompleto({ route }) {
               </Text>
           </View>
 
-          {/* Vendedor */}
+          {/* VENDEDOR */}
           <View style={estilos.linhaInfo}>
               <FontAwesome name="user" size={13} color={cores.gray500} />
               <Text style={estilos.textoInfo}>{pedido.vendedor}</Text>
@@ -173,7 +191,7 @@ export default function CardPedidoCompleto({ route }) {
 
           <View style={estilos.divisor} />
 
-          {/* Itens */}
+          {/* ITENS */}
           <View style={estilos.itensWrapper}>
               {pedido.itens.map((item) => {
               const produto = produtosMap[item.produtoId];
@@ -191,7 +209,7 @@ export default function CardPedidoCompleto({ route }) {
 
           <View style={estilos.divisor} />
 
-          {/* Forma de pagamento e Total */}
+              {/* FORMA DE PAGAMENTO E TOTAL */}
               <View style={estilos.linhaInfo}>
                 <FontAwesome name="credit-card" size={13} color={cores.gray500} />
                 <Text style={estilos.textoInfo}>{pedido.formaPagamento.nome}</Text>
@@ -199,110 +217,131 @@ export default function CardPedidoCompleto({ route }) {
               </View>
       
 
-          {/* Ações condicionais por status */}
-          {/* STATUS: pendente → botão confirmar carregamento */}
-          {pedido.status === "pendente" && (
-              <TouchableOpacity style={estilos.botaoCarregar} onPress={handleConfirmacao} activeOpacity={0.85}>
-                <FontAwesome name="truck" size={14} color={cores.white} />
-                <Text style={estilos.botaoCarregarTexto}>CONFIRMAR CARREGAMENTO</Text>
-              </TouchableOpacity>
-          )}
+              {/* AÇÕES CONDICIONAIS */}
 
-          {/* STATUS: carregado → finalizar entrega */}
-          {pedido.status === "carregado" && (
-              <>
-              <TouchableOpacity
-                  style={estilos.botaoFinalizar}
-                  onPress={() => setModalFinalizarVisivel(true)}
-                  activeOpacity={0.85}
-              >
-                  <FontAwesome name="check-circle" size={14} color={cores.white} />
-                  <Text style={estilos.botaoFinalizarTexto}>FINALIZAR PEDIDO</Text>
-              </TouchableOpacity>
+              {/* STATUS: pendente → CONFIRMAR CARREGAMENTO */}
+              {pedido.status === "pendente" && (
+                  <TouchableOpacity style={estilos.botaoCarregar} onPress={handleConfirmacao} activeOpacity={0.85}>
+                    <FontAwesome name="truck" size={14} color={cores.white} />
+                    <Text style={estilos.botaoCarregarTexto}>CONFIRMAR CARREGAMENTO</Text>
+                  </TouchableOpacity>
+              )}
 
-              {/* Modal de finalização */}
-              <Modal
-                  visible={modalFinalizarVisivel}
-                  transparent
-                  animationType="slide"
-                  onRequestClose={() => setModalFinalizarVisivel(false)}
-              >
-                  <View style={estilos.modalOverlay}>
-                  <View style={estilos.modalContainer}>
+              {/* STATUS: carregado → CONFIRMAR FINALIZAR ENTREGA */}
+              {pedido.status === "carregado" && (
+                  <>
+                  {/* BOTÃO QUE ABRE O MODAL */}
+                  <TouchableOpacity
+                      style={estilos.botaoFinalizar}
+                      onPress={() => setModalFinalizarVisivel(true)}
+                      activeOpacity={0.85}
+                  >
+                      <FontAwesome name="check-circle" size={14} color={cores.white} />
+                      <Text style={estilos.botaoFinalizarTexto}>FINALIZAR PEDIDO</Text>
+                  </TouchableOpacity>
 
-                      <Text style={estilos.modalTitulo}>Finalizar Pedido</Text>
-                      <Text style={estilos.modalSubtitulo}>{pedido.cliente.nome}</Text>
+                  {/* MODAL DE FINALIZAÇÃO INFERIOR */}
+                  <Modal
+                      visible={modalFinalizarVisivel}
+                      transparent
+                      animationType="slide"
+                      onRequestClose={() => setModalFinalizarVisivel(false)}
+                  >
 
-                      <View style={estilos.divisor} />
+                    {/* CONDICIONAL DE LOADING */}
+                      <View style={estilos.modalOverlay}>
 
-                      {/* Forma de pagamento */}
-                      <Text style={estilos.modalSecao}>Forma de Pagamento</Text>
-                      <View style={estilos.opcoesWrapper}>
-                      {formasPagemento.map((forma) => {
-                          const ativo = formaSelecionada?.id === forma.id;
-                          return (
-                          <TouchableOpacity
-                              key={forma.id}
-                              style={[estilos.opcaoBotao, ativo && estilos.opcaoBotaoAtivo]}
-                              onPress={() => setFormaSelecionada(forma)}
-                          >
-                              <Text style={[estilos.opcaoTexto, ativo && estilos.opcaoTextoAtivo]}>
-                              {forma.nome}
-                              </Text>
-                          </TouchableOpacity>
-                          );
-                      })}
+                        {carregando && (
+                          // LOADING
+                          <View style={estilos.loadingOverlay}>
+                            <ActivityIndicator size="large" color="#1565c0" />
+                            <Text style={estilos.modalSubtitulo}>
+                              Finalizando pedido...
+                            </Text>
+                          </View>
+                        )}
+                        
+                        {/* MODAL */}
+                        <View style={estilos.modalContainer}>
+
+                            <Text style={estilos.modalTitulo}>Finalizar Pedido</Text>
+                            <Text style={estilos.modalSubtitulo}>{pedido.cliente.nome}</Text>
+
+                            <View style={estilos.divisor} />
+
+                            {/* OPÇÕES DE FORMA DE PAGAMENTO */}
+                            <Text style={estilos.modalSecao}>Forma de Pagamento</Text>
+                            <View style={estilos.opcoesWrapper}>
+                            {formasPagamentoMap.map((forma) => {
+                                const ativo = formaSelecionada?.id === forma.id;
+                                return (
+                                <TouchableOpacity
+                                    key={forma.id}
+                                    style={[estilos.opcaoBotao, ativo && estilos.opcaoBotaoAtivo]}
+                                    onPress={() => setFormaSelecionada(forma)}
+                                >
+                                    <Text style={[estilos.opcaoTexto, ativo && estilos.opcaoTextoAtivo]}>
+                                    {forma.nome}
+                                    </Text>
+                                </TouchableOpacity>
+                                );
+                            })}
+                            </View>
+
+                            {/* OPÇÕES DE STATUS PARA FINALIZAR */}
+                            <Text style={[estilos.modalSecao, { marginTop: 16 }]}>Status</Text>
+                            <View style={estilos.opcoesWrapper}>
+                            {[
+                                { value: "entregue",  label: "ENTREGUE",  cor: cores.green,  corLight: cores.greenLight,  corBorder: cores.greenMid },
+                                { value: "cancelado", label: "CANCELADO", cor: cores.red,    corLight: cores.redLight,    corBorder: cores.redMid },
+                            ].map((opcao) => {
+                                const ativo = statusSelecionado === opcao.value;
+                                return (
+                                <TouchableOpacity
+                                    key={opcao.value}
+                                    style={[
+                                    estilos.opcaoBotao,
+                                    ativo && { backgroundColor: opcao.corLight, borderColor: opcao.corBorder },
+                                    ]}
+                                    onPress={() => setStatusSelecionado(opcao.value)}
+                                >
+                                    <Text style={[estilos.opcaoTexto, ativo && { color: opcao.cor, fontWeight: "700" }]}>
+                                    {opcao.label}
+                                    </Text>
+                                </TouchableOpacity>
+                                );
+                            })}
+                            </View>
+
+                            <View style={estilos.divisor} />
+
+                            {/* BOTÕES DE AÇÃO DO MODAL */}
+                            <View style={estilos.modalAcoes}>
+
+                            {/* BOTÃO CANCELAR*/}
+                            <TouchableOpacity
+                                style={estilos.botaoCancelarModal}
+                                onPress={() => setModalFinalizarVisivel(false)}
+                            >
+                                <Text style={estilos.botaoCancelarModalTexto}>Voltar</Text>
+                            </TouchableOpacity>
+
+                            {/* BOTÃO CONFIRMAR */}   
+                            <TouchableOpacity style={estilos.botaoConfirmarModal} onPress={handleFinalizar}>
+                                <Text style={estilos.botaoConfirmarModalTexto}>Confirmar</Text>
+                            </TouchableOpacity>
+
+                            </View>
+
+                        </View>
+
                       </View>
+                  </Modal>
+                  </>
+              )}
 
-                      {/* Status final */}
-                      <Text style={[estilos.modalSecao, { marginTop: 16 }]}>Status</Text>
-                      <View style={estilos.opcoesWrapper}>
-                      {[
-                          { value: "entregue",  label: "ENTREGUE",  cor: cores.green,  corLight: cores.greenLight,  corBorder: cores.greenMid },
-                          { value: "cancelado", label: "CANCELADO", cor: cores.red,    corLight: cores.redLight,    corBorder: cores.redMid },
-                      ].map((opcao) => {
-                          const ativo = statusSelecionado === opcao.value;
-                          return (
-                          <TouchableOpacity
-                              key={opcao.value}
-                              style={[
-                              estilos.opcaoBotao,
-                              ativo && { backgroundColor: opcao.corLight, borderColor: opcao.corBorder },
-                              ]}
-                              onPress={() => setStatusSelecionado(opcao.value)}
-                          >
-                              <Text style={[estilos.opcaoTexto, ativo && { color: opcao.cor, fontWeight: "700" }]}>
-                              {opcao.label}
-                              </Text>
-                          </TouchableOpacity>
-                          );
-                      })}
-                      </View>
-
-                      <View style={estilos.divisor} />
-
-                      {/* Ações do modal */}
-                      <View style={estilos.modalAcoes}>
-                      <TouchableOpacity
-                          style={estilos.botaoCancelarModal}
-                          onPress={() => setModalFinalizarVisivel(false)}
-                      >
-                          <Text style={estilos.botaoCancelarModalTexto}>Voltar</Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity style={estilos.botaoConfirmarModal} onPress={handleFinalizar}>
-                          <Text style={estilos.botaoConfirmarModalTexto}>Confirmar</Text>
-                      </TouchableOpacity>
-                      </View>
-
-                  </View>
-                  </View>
-              </Modal>
-              </>
-          )}
-
+          </View>
         </View>
-            </View>
     </View>
   );
 }
@@ -360,10 +399,11 @@ const estilos = StyleSheet.create({
   },
 
   titulo: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "800",
     color: cores.gray900,
     letterSpacing: -0.3,
+    textAlign: 'center'
   },
   
   card: {
@@ -519,4 +559,12 @@ const estilos = StyleSheet.create({
     alignItems: "center",
   },
   botaoConfirmarModalTexto: { fontSize: 14, fontWeight: "700", color: cores.white },
+
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(255,255,255,0.9)",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 10,
+  }
 });

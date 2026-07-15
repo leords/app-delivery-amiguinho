@@ -1,16 +1,13 @@
-// Menu.js
 import { View, StyleSheet, Image, Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-
-
 import Entypo from "@expo/vector-icons/Entypo";
 import BotaoPaginaInicio from "../components/BotaoPaginaInicio";
 import Cabecalho from "../components/Cabecalho";
 
-// Paleta oficial do Design System Amigão
+
 const cores = {
   orange: "#ff8c00",
   green: "#2f9e44",
@@ -52,12 +49,6 @@ export default function Menu() {
           name={"Entregas"}
         />
 
-        <BotaoPaginaInicio
-          BGcolor={cores.blue}
-          destinationPage={"ListaCarregados"}
-          image={<MaterialIcons name="delivery-dining" size={26} color="white" />}
-          name={"Entregas carregadas"}
-        />
       </ScrollView>
     </SafeAreaView>
   );

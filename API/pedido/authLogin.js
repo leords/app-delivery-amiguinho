@@ -1,7 +1,7 @@
 // API/pedido/buscarPedidosCarregados.js
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { api } from "../../src/utils/conexaoAxios";
+import {api} from "../../src/utils/conexaoAxios";
 
 
 export const authLogin = async (credenciais) => {

@@ -1,4 +1,3 @@
-// screens/SalesDay.js
 import { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -33,15 +32,17 @@ const cores = {
 };
 
 export default function ListaConcluidas() {
-
+  // Estados
   const [pedidos, setPedidos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState("");
 
+  // Setando datas do dia atual
   const inicio = dataFormatadaCalendario();
   const fim = dataFormatadaCalendario();
 
+  // Carregar pedidos
   async function carregarPedidos() {
     try {
       setErro("");
@@ -49,9 +50,14 @@ export default function ListaConcluidas() {
         setor: "delivery", 
         dataInicio: inicio,
         dataFim: fim,
-        status: "entregue"
+        
       });
-      setPedidos(dados);
+
+      const filtroPedidos = dados.filter(
+        (pedido) => pedido.status === 'entregue' || pedido.status === 'cancelado'
+      )
+
+      setPedidos(filtroPedidos);
 
     } catch (e) {
       setErro(e.message);
@@ -61,14 +67,14 @@ export default function ListaConcluidas() {
     }
   }
 
-    useFocusEffect(
+  // Chamar carregar pedidos
+  useFocusEffect(
       useCallback(() => {
          carregarPedidos();
        }, [])
-    )
+  )
 
-
-
+  // Atualizar lista de pedidos
   const aoAtualizar = useCallback(() => {
     setAtualizando(true);
     carregarPedidos();
