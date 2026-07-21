@@ -516,6 +516,7 @@ const estilos = StyleSheet.create({
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
     justifyContent: "flex-end",
+    marginBottom: 30
   },
   modalContainer: {
     backgroundColor: cores.white,

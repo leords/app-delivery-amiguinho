@@ -22,11 +22,26 @@
         "softwareKeyboardLayoutMode": "resize"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.leords.appdeliveryamiguinho"
+      "package": "com.leords.appdeliveryamiguinho",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/adaptive-icon.png"
     },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Permitir que o app acesse sua localização para compartilhar com o painel."
+        }
+      ]
+    ],
     "extra": {
       "eas": {
         "projectId": "19b5a2b5-7bbe-42b0-a2df-8bd49be981ae"

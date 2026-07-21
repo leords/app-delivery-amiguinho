@@ -2,8 +2,6 @@ import { setStatusBarTranslucent } from "expo-status-bar";
 import { createContext, useContext, useEffect, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { api } from "../utils/conexaoAxios";
-import { socket } from "../services/socket";
-import { registrarEventosSocket } from "../services/events";
 
 const AuthContext = createContext();
 
@@ -23,7 +21,8 @@ export const AuthProvider = ({ children }) => {
             setUsuario({
                 id: Number(id),
                 nome, 
-                nivelAcesso
+                nivelAcesso,
+                token
             });
         }
     };
@@ -32,8 +31,6 @@ export const AuthProvider = ({ children }) => {
 
     }, []);
     
-
-
     // Função logar
     const login = (credenciais) => {
         // Armazenando os dados do usuário e token no Storaged.
@@ -46,49 +43,20 @@ export const AuthProvider = ({ children }) => {
         id: credenciais.usuario.id,
         nome: credenciais.usuario.nome,
         nivelAcesso: credenciais.usuario.nivelAcesso,
+        token: credenciais.token
         });
     }
 
     // Função deslogar
     const sair = () => {
-        // Remover do localStorage e limpar o estado
         AsyncStorage.removeItem("token");
         AsyncStorage.removeItem("nomeUsuario");
         AsyncStorage.removeItem("idUsuario");
         AsyncStorage.removeItem("nivelAcesso");
         setUsuario(null);
 
-        socket.disconnect();
     };
-
-    // Valida a abertura da conexão socket
-    useEffect(() => {
-        if (!usuario) return;
-
-        const registrar = () => {
-            console.log("Registrando entregador:", usuario.id);
-
-            socket.emit("registrar", {
-            tipo: "entregador",
-            usuarioId: usuario.id,
-            });
-
-            registrarEventosSocket();
-        };
-
-        socket.connect();
-
-        if (socket.connected) {
-            registrar();
-        } else {
-            socket.once("connect", registrar);
-        }
-
-        return () => {
-            socket.off("connect", registrar);
-            socket.disconnect();
-        };
-    }, [usuario]);
+    
 
     // Garanto que o retorno de qualquer requisição não seja 401
     useEffect(() => {

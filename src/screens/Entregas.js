@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import { Text, TouchableOpacity, View, StyleSheet, SafeAreaView  } from "react-native";
 import ListaPendentes from "./ListaPendentes";
 import ListaCarregados from "./ListaCarregados";
 import ListaConcluidas from "./ListaConcluidas";
 import Cabecalho from "../components/Cabecalho";
+import { usarAuth } from "../context/AuthContext";
 
 const cores = {
   orange: "#ff8c00",
@@ -18,7 +20,11 @@ const cores = {
   redLight: "#fff5f5",
 };
 
+
 export default function Entregas() {
+
+  const { usuario } = usarAuth();
+
   const [abaAtiva, setAbaAtiva] = useState("rota");
 
   // Função auxiliar para retornar estilos condicionais do botão
