@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { Text, TouchableOpacity, View, StyleSheet, SafeAreaView  } from "react-native";
+import { Text, TouchableOpacity, View, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import ListaPendentes from "./ListaPendentes";
 import ListaCarregados from "./ListaCarregados";
 import ListaConcluidas from "./ListaConcluidas";

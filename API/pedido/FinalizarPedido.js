@@ -13,23 +13,54 @@ export const finalizarPedido = async ({
 }) => {
   const token = await AsyncStorage.getItem("token");
 
-  console.log('ID na REQ: ', formaPagamentoId)
+  console.log("📤 Dados enviados para finalizarPedido:", {
+    uuid,
+    status,
+    lat,
+    long,
+    precisao,
+    formaPagamentoId,
+  });
 
   try {
-    const resposta = await api.patch(`/finalizar-pedido-delivery/${uuid}`, 
-      { status, lat, long, precisao, formaPagamentoId },
-      { headers: { Authorization: `Bearer ${token}` }},
+    const payload = {
+      status,
+      lat: typeof lat === "number" ? lat : parseFloat(lat),
+      long: typeof long === "number" ? long : parseFloat(long),
+      precisao: typeof precisao === "number" ? precisao : parseFloat(precisao),
+      formaPagamentoId: formaPagamentoId ? Number(formaPagamentoId) : undefined,
+    };
+
+    const resposta = await api.patch(
+      `/finalizar-pedido-delivery/${uuid}`,
+      payload,
+      { headers: { Authorization: `Bearer ${token}` } }
     );
 
     return resposta.data;
   } catch (error) {
-        console.log(error)
+    console.log("❌ Erro detalhado na API finalizarPedido:", {
+      status: error.response?.status,
+      data: error.response?.data,
+      message: error.message,
+    });
+
     if (error.response) {
-      throw new Error(error.response.data.mensagem || "Erro na requisição");
+      const data = error.response.data;
+      const mensagemServidor =
+        (typeof data === "object" && data !== null
+          ? data.mensagem || data.message || data.error || data.msg
+          : typeof data === "string"
+          ? data
+          : null) || `Erro no servidor (Status ${error.response.status})`;
+
+      throw new Error(mensagemServidor);
     }
+
     if (error.request) {
       throw new Error("Servidor não respondeu, tente novamente");
     }
-    throw new Error(error.message);
+
+    throw new Error(error.message || "Erro desconhecido ao finalizar");
   }
 };

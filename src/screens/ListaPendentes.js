@@ -9,11 +9,11 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Feather from '@expo/vector-icons/Feather';
+import Feather from "@expo/vector-icons/Feather";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { buscarPedidosCarregados } from "../../API/pedido/buscarPedidoCarregados";
-import CardPedido from "../components/CardPedidos"
+import CardPedido from "../components/CardPedidos";
 import { dataFormatadaCalendario } from "../utils/formatarData";
 import Cabecalho from "../components/Cabecalho";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -49,14 +49,13 @@ export default function ListaPendentes() {
   async function carregarPedidos() {
     try {
       setErro("");
-      const dados = await buscarPedidosCarregados({ 
-        setor: "delivery", 
+      const dados = await buscarPedidosCarregados({
+        setor: "delivery",
         dataInicio: inicio,
         dataFim: fim,
-        status: "pendente"
+        status: "pendente",
       });
       setPedidos(dados);
-
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -68,26 +67,25 @@ export default function ListaPendentes() {
   // Chamar carregar pedidos
   useFocusEffect(
     useCallback(() => {
-       carregarPedidos();
-     }, [])
-  )
+      carregarPedidos();
+    }, []),
+  );
 
   // Atualizar lista de pedidos
   const aoAtualizar = useCallback(() => {
     setAtualizando(true);
     carregarPedidos();
 
-    console.log('CHAMEI!')
+    console.log("CHAMEI!");
   }, []);
 
   return (
     <SafeAreaView style={estilos.container}>
-
-      <TituloLista 
-        icone = { <FontAwesome6 name="list-check" size={20} color={cores.white} /> } 
-        titulo = {'CONFERÊNCIA'}
-        subtitulo = {'Entregas pendentes'}
-        onAtualizar = {aoAtualizar}
+      <TituloLista
+        icone={<FontAwesome6 name="list-check" size={20} color={cores.white} />}
+        titulo={"CONFERÊNCIA"}
+        subtitulo={"Entregas pendentes"}
+        onAtualizar={aoAtualizar}
       />
 
       {carregando ? (
@@ -97,7 +95,11 @@ export default function ListaPendentes() {
       ) : erro ? (
         <View style={estilos.centro}>
           <View style={estilos.erroCaixa}>
-            <FontAwesome name="exclamation-circle" size={20} color={cores.red} />
+            <FontAwesome
+              name="exclamation-circle"
+              size={20}
+              color={cores.red}
+            />
             <Text style={estilos.erroTexto}>{erro}</Text>
           </View>
         </View>
@@ -110,27 +112,30 @@ export default function ListaPendentes() {
           </Text>
         </View>
       ) : (
-        <FlatList
-          data={pedidos}
-          keyExtractor={(item) => item.uuid}
-          renderItem={({ item }) => (
-            <CardPedido 
-              pedido={item}
-              onPress={() => navegacao.navigate("PedidoCompleto", { pedido: item })}
-            
-            />
-          )}
-          contentContainerStyle={estilos.lista}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={atualizando}
-              onRefresh={aoAtualizar}
-              colors={[cores.orange]}
-              tintColor={cores.orange}
-            />
-          }
-        />
+        <View style={estilos.containerLista}>
+          <FlatList
+            data={pedidos}
+            keyExtractor={(item) => item.uuid}
+            renderItem={({ item }) => (
+              <CardPedido
+                pedido={item}
+                onPress={() =>
+                  navegacao.navigate("PedidoCompleto", { pedido: item })
+                }
+              />
+            )}
+            contentContainerStyle={estilos.lista}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={atualizando}
+                onRefresh={aoAtualizar}
+                colors={[cores.orange]}
+                tintColor={cores.orange}
+              />
+            }
+          />
+        </View>
       )}
     </SafeAreaView>
   );
@@ -152,18 +157,18 @@ const estilos = StyleSheet.create({
   },
 
   cabecalhoA: {
-    width: '70%',
-    display: 'flex',
-    flexDirection: 'row',
-    gap: 10
+    width: "70%",
+    display: "flex",
+    flexDirection: "row",
+    gap: 10,
   },
 
   cabecalhoB: {
-    width: '28%',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'flex-end'
+    width: "28%",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "flex-end",
   },
 
   iconeWrapper: {
@@ -194,6 +199,10 @@ const estilos = StyleSheet.create({
     fontWeight: "800",
     color: cores.gray900,
     letterSpacing: -0.3,
+  },
+
+  containerLista: {
+    flex: 1,
   },
 
   lista: {
@@ -236,5 +245,4 @@ const estilos = StyleSheet.create({
     color: cores.gray300,
     textAlign: "center",
   },
-
 });

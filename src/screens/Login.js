@@ -56,7 +56,7 @@ export default function Login() {
     setCarregando(true);
     try {
       const resposta = await authLogin({ usuario, senha });
-      login(resposta);
+      await login(resposta);
 
     } catch (e) {
       setErro(e.message || "Usuário ou senha inválidos");
@@ -164,13 +164,13 @@ const estilos = StyleSheet.create({
 
   cartaoLogo: {
     width: "100%",
-    height: 100,
+    height: 140,
     justifyContent: "center",
     alignItems: "center",
   },
 
   logo: {
-    width: "65%",
+    width: "75%",
     height: "100%",
   },
 

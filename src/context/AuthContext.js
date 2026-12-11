@@ -1,92 +1,109 @@
-import { setStatusBarTranslucent } from "expo-status-bar";
-import { createContext, useContext, useEffect, useState } from "react"
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import { api } from "../utils/conexaoAxios";
+import { createContext, useContext, useEffect, useState } from "react";
+import { AppState } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  api,
+  AUTH_KEYS,
+  definirCallbackSessaoExpirada,
+} from "../utils/conexaoAxios";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-    const [usuario, setUsuario] = useState(null)
-    const [carregando, setCarregando] = useState(false)
+  const [usuario, setUsuario] = useState(null);
+  const [carregandoSessao, setCarregandoSessao] = useState(true);
 
+  // Função de Logout (revoga o refreshToken no backend quando possível e limpa o dispositivo)
+  const sair = async (forcarLocal = false) => {
+    const ehForcadoLocal = forcarLocal === true;
 
-    useEffect(() => {
-        const checkUsuario = async () => {
-        const token = await AsyncStorage.getItem("token")
-        const nome = await AsyncStorage.getItem("nomeUsuario")
-        const id = await AsyncStorage.getItem("idUsuario")
-        const nivelAcesso = await AsyncStorage.getItem("nivelAcesso")
-
-        if(token) {
-            setUsuario({
-                id: Number(id),
-                nome, 
-                nivelAcesso,
-                token
-            });
+    if (!ehForcadoLocal) {
+      try {
+        const refreshToken = await AsyncStorage.getItem("refreshToken");
+        if (refreshToken) {
+          await api.post("/logout", { refreshToken });
         }
-    };
-
-    checkUsuario()
-
-    }, []);
-    
-    // Função logar
-    const login = (credenciais) => {
-        // Armazenando os dados do usuário e token no Storaged.
-        AsyncStorage.setItem("token", credenciais.token);
-        AsyncStorage.setItem("nomeUsuario", credenciais.usuario.nome);
-        AsyncStorage.setItem("idUsuario", String(credenciais.usuario.id));
-        AsyncStorage.setItem("nivelAcesso", credenciais.usuario.nivelAcesso);
-
-        setUsuario({
-        id: credenciais.usuario.id,
-        nome: credenciais.usuario.nome,
-        nivelAcesso: credenciais.usuario.nivelAcesso,
-        token: credenciais.token
-        });
+      } catch {
+        // Se estiver sem internet, prossegue com a limpeza local normalmente
+      }
     }
 
-    // Função deslogar
-    const sair = () => {
-        AsyncStorage.removeItem("token");
-        AsyncStorage.removeItem("nomeUsuario");
-        AsyncStorage.removeItem("idUsuario");
-        AsyncStorage.removeItem("nivelAcesso");
+    await AsyncStorage.multiRemove(AUTH_KEYS);
+    setUsuario(null);
+  };
+
+  // Carrega a sessão salva localmente ao abrir o app ou voltar ao primeiro plano
+  const carregarSessaoLocal = async () => {
+    try {
+      const token = await AsyncStorage.getItem("token");
+      const nome = await AsyncStorage.getItem("nomeUsuario");
+      const id = await AsyncStorage.getItem("idUsuario");
+      const nivelAcesso = await AsyncStorage.getItem("nivelAcesso");
+
+      if (token && id) {
+        setUsuario({
+          id: Number(id),
+          nome,
+          nivelAcesso,
+          token,
+        });
+      } else {
         setUsuario(null);
+      }
+    } catch (e) {
+      console.error("Erro ao restaurar sessão do storage:", e);
+    } finally {
+      setCarregandoSessao(false);
+    }
+  };
 
-    };
-    
+  useEffect(() => {
+    carregarSessaoLocal();
 
-    // Garanto que o retorno de qualquer requisição não seja 401
-    useEffect(() => {
-        // intercpetors vai interceptar todas as response.
-        const interceptador = api.interceptors.response.use(
-            response => response,
-            async error => {
-                if (error.response?.status === 401) {
-                await sair();
-                }
+    // Registra callback global caso o refresh token de 7 dias expire ou seja revogado
+    definirCallbackSessaoExpirada(() => sair(true));
 
-                return Promise.reject(error);
-            }
-        );
+    // Sincroniza estado caso uma tarefa em background tenha atualizado/limpado o token
+    const subscription = AppState.addEventListener("change", (nextAppState) => {
+      if (nextAppState === "active") {
+        carregarSessaoLocal();
+      }
+    });
 
-        return () => {
-            api.interceptors.response.eject(interceptador)
-        }
+    return () => subscription.remove();
+  }, []);
 
-    }, [])
+  // Salva os dados retornados por POST /login
+  const login = async (credenciais) => {
+    const token = credenciais?.token;
+    const refreshToken =
+      credenciais?.refreshToken || credenciais?.refresh_token;
+    const dadosUsuario = credenciais?.usuario || {};
 
+    if (token) await AsyncStorage.setItem("token", token);
+    if (refreshToken) await AsyncStorage.setItem("refreshToken", refreshToken);
+    if (dadosUsuario.nome)
+      await AsyncStorage.setItem("nomeUsuario", dadosUsuario.nome);
+    if (dadosUsuario.id)
+      await AsyncStorage.setItem("idUsuario", String(dadosUsuario.id));
+    if (dadosUsuario.nivelAcesso)
+      await AsyncStorage.setItem("nivelAcesso", dadosUsuario.nivelAcesso);
 
+    setUsuario({
+      id: dadosUsuario.id,
+      nome: dadosUsuario.nome,
+      nivelAcesso: dadosUsuario.nivelAcesso,
+      token,
+    });
+  };
 
-    return (
-        <AuthContext.Provider
-            value={{ usuario, login, sair }}
-        >
-            {children}
-        </AuthContext.Provider>
-    )
-}
+  return (
+    <AuthContext.Provider
+      value={{ usuario, carregandoSessao, login, sair }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
 
-export const usarAuth = () => useContext(AuthContext)
+export const usarAuth = () => useContext(AuthContext);

@@ -11,8 +11,11 @@ export const ProdutosProvider = ({ children }) => {
     async function carregarProdutos() {
       try {
         const data = await buscarProdutos();
-        
+        // novo objeto
         const mapa = {};
+
+        // ter acesso ao produto pelo id de forma mais rapida:
+        // const produto = mapa[2];
         data.forEach((p) => {
           mapa[p.id] = p;
         });
@@ -21,7 +24,7 @@ export const ProdutosProvider = ({ children }) => {
       } catch (error) {
         console.error("Erro ao carregar produtos:", error);
       } finally {
-        setCarregandoProdutos(false); // ✅ corrigido
+        setCarregandoProdutos(false); 
       }
     }
 

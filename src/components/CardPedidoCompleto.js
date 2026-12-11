@@ -1,5 +1,5 @@
 // components/CardPedido.js
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Modal, FlatList, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Modal, ScrollView, ActivityIndicator } from "react-native";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useState } from "react";
 import { usarProdutos } from "../context/ProdutosContext"
@@ -81,18 +81,31 @@ export default function CardPedidoCompleto({ route }) {
     const { status } = await Location.requestForegroundPermissionsAsync();
 
     if (status !== "granted") {
-      throw new Error("Permissão de localização negada.");
+      throw new Error("Permissão de localização negada. Ative o acesso ao GPS para finalizar.");
     }
 
-    const location = await Location.getCurrentPositionAsync({
-      accuracy: Location.Accuracy.High,
-    });
+    try {
+      const location = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
 
-    return {
-      lat: location.coords.latitude,
-      long: location.coords.longitude,
-      precisao: location.coords.accuracy,
-    };
+      return {
+        lat: location.coords.latitude,
+        long: location.coords.longitude,
+        precisao: location.coords.accuracy,
+      };
+    } catch (gpsError) {
+      console.warn("Falha ao obter posição em tempo real, tentando última conhecida:", gpsError);
+      const ultimaLocalizacao = await Location.getLastKnownPositionAsync();
+      if (ultimaLocalizacao) {
+        return {
+          lat: ultimaLocalizacao.coords.latitude,
+          long: ultimaLocalizacao.coords.longitude,
+          precisao: ultimaLocalizacao.coords.accuracy,
+        };
+      }
+      throw new Error("Não foi possível obter a localização GPS. Verifique se o GPS está ativado no aparelho.");
+    }
   }
 
   // Confirmação de carregamento
@@ -111,15 +124,20 @@ export default function CardPedidoCompleto({ route }) {
   }
 
   // Carregar pedido
-    async function handleCarregar() {
-
-      const resultado = await carregarPedido(pedido.uuid)
+  async function handleCarregar() {
+    try {
+      const resultado = await carregarPedido(pedido.uuid);
 
       // valida retorno da API
-      if(!resultado) return 
+      if (!resultado) return;
 
       // voltar a rota anterior.
       navegacao.goBack();
+    } catch (error) {
+      console.error("Erro ao carregar pedido:", error);
+      const mensagem = error?.message || (typeof error === "string" ? error : "Erro ao carregar pedido");
+      Alert.alert("Erro", String(mensagem));
+    }
   }
 
   // Finalizar pedido (entregue / cancelado)
@@ -129,21 +147,24 @@ export default function CardPedidoCompleto({ route }) {
 
       const { lat, long, precisao } = await capturarLocalizacao();
 
+      const formaId = formaSelecionada?.id ?? pedido?.formaPagamento?.id ?? null;
+
       await finalizarPedido({
         uuid: pedido.uuid,
         status: statusSelecionado,
         lat,
         long,
         precisao,
-        formaPagamentoId: formaSelecionada.id,
+        formaPagamentoId: formaId,
       });
 
       setModalFinalizarVisivel(false);
       navegacao.goBack();
 
     } catch (error) {
-
-      Alert.alert("Erro", error);
+      console.error("Erro ao finalizar pedido:", error);
+      const mensagem = error?.message || (typeof error === "string" ? error : "Erro ao finalizar o pedido");
+      Alert.alert("Erro", String(mensagem));
     } finally {
       setCarregando(false);
     }
@@ -192,7 +213,12 @@ export default function CardPedidoCompleto({ route }) {
           <View style={estilos.divisor} />
 
           {/* ITENS */}
-          <View style={estilos.itensWrapper}>
+          <ScrollView
+            style={estilos.itensScroll}
+            contentContainerStyle={estilos.itensWrapper}
+            showsVerticalScrollIndicator={true}
+            nestedScrollEnabled={true}
+          >
               {pedido.itens.map((item) => {
               const produto = produtosMap[item.produtoId];
               return (
@@ -205,7 +231,7 @@ export default function CardPedidoCompleto({ route }) {
                   </View>
               );
               })}
-          </View>
+          </ScrollView>
 
           <View style={estilos.divisor} />
 
@@ -272,7 +298,7 @@ export default function CardPedidoCompleto({ route }) {
                             {/* OPÇÕES DE FORMA DE PAGAMENTO */}
                             <Text style={estilos.modalSecao}>Forma de Pagamento</Text>
                             <View style={estilos.opcoesWrapper}>
-                            {formasPagamentoMap.map((forma) => {
+                            {(Array.isArray(formasPagamentoMap) ? formasPagamentoMap : []).map((forma) => {
                                 const ativo = formaSelecionada?.id === forma.id;
                                 return (
                                 <TouchableOpacity
@@ -353,7 +379,7 @@ const estilos = StyleSheet.create({
   },
 
   corpo: {
-      height: '95%',
+      flex: 1,
       alignItems: 'center',
       padding: 20,
   },
@@ -477,7 +503,8 @@ const estilos = StyleSheet.create({
     lineHeight: 18 
   },
   divisor:    { height: 1, backgroundColor: cores.border, marginVertical: 12 },
-  itensWrapper: { gap: 6 },
+  itensScroll:  { flex: 1 },
+  itensWrapper: { gap: 6, paddingBottom: 4 },
   itemLinha: { flexDirection: "row", alignItems: "center", gap: 6 },
   itemQtd:   { fontSize: 13, fontWeight: "700", color: cores.orange, width: 28 },
   itemNome:  { flex: 1, fontSize: 13, color: cores.gray700 },

@@ -4,9 +4,8 @@
     "slug": "app-delivery-amiguinho",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo-delivery.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
@@ -17,11 +16,10 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/splash-icon.png",
-        "backgroundColor": "#D71E1A",
-        "softwareKeyboardLayoutMode": "resize"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "resize",
       "package": "com.leords.appdeliveryamiguinho",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
@@ -32,7 +30,7 @@
       ]
     },
     "web": {
-      "favicon": "./assets/adaptive-icon.png"
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       [
@@ -40,7 +38,9 @@
         {
           "locationAlwaysAndWhenInUsePermission": "Permitir que o app acesse sua localização para compartilhar com o painel."
         }
-      ]
+      ],
+      "expo-status-bar",
+      "expo-font"
     ],
     "extra": {
       "eas": {

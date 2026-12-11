@@ -11,12 +11,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { buscarPedidosCarregados } from "../../API/pedido/buscarPedidoCarregados";
-import CardPedido from "../components/CardPedidos"
+import CardPedido from "../components/CardPedidos";
 import { dataFormatadaCalendario } from "../utils/formatarData";
 import Cabecalho from "../components/Cabecalho";
 import TituloLista from "../components/TituloPagina";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 
 const cores = {
   green: "#208120",
@@ -46,19 +46,18 @@ export default function ListaConcluidas() {
   async function carregarPedidos() {
     try {
       setErro("");
-      const dados = await buscarPedidosCarregados({ 
-        setor: "delivery", 
+      const dados = await buscarPedidosCarregados({
+        setor: "delivery",
         dataInicio: inicio,
         dataFim: fim,
-        
       });
 
       const filtroPedidos = dados.filter(
-        (pedido) => pedido.status === 'entregue' || pedido.status === 'cancelado'
-      )
+        (pedido) =>
+          pedido.status === "entregue" || pedido.status === "cancelado",
+      );
 
       setPedidos(filtroPedidos);
-
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -69,10 +68,10 @@ export default function ListaConcluidas() {
 
   // Chamar carregar pedidos
   useFocusEffect(
-      useCallback(() => {
-         carregarPedidos();
-       }, [])
-  )
+    useCallback(() => {
+      carregarPedidos();
+    }, []),
+  );
 
   // Atualizar lista de pedidos
   const aoAtualizar = useCallback(() => {
@@ -82,12 +81,17 @@ export default function ListaConcluidas() {
 
   return (
     <SafeAreaView style={estilos.container}>
-
-      <TituloLista 
-        icone = { <MaterialCommunityIcons name="clipboard-check-outline" size={26} color={cores.white} /> } 
-        titulo = {'HISTÓRICO'}
-        subtitulo = {'Entregas concluidas'}
-        onAtualizar = {aoAtualizar}
+      <TituloLista
+        icone={
+          <MaterialCommunityIcons
+            name="clipboard-check-outline"
+            size={26}
+            color={cores.white}
+          />
+        }
+        titulo={"HISTÓRICO"}
+        subtitulo={"Entregas concluidas"}
+        onAtualizar={aoAtualizar}
       />
 
       {carregando ? (
@@ -97,7 +101,11 @@ export default function ListaConcluidas() {
       ) : erro ? (
         <View style={estilos.centro}>
           <View style={estilos.erroCaixa}>
-            <FontAwesome name="exclamation-circle" size={20} color={cores.red} />
+            <FontAwesome
+              name="exclamation-circle"
+              size={20}
+              color={cores.red}
+            />
             <Text style={estilos.erroTexto}>{erro}</Text>
           </View>
         </View>
@@ -110,21 +118,25 @@ export default function ListaConcluidas() {
           </Text>
         </View>
       ) : (
-        <FlatList
-          data={pedidos}
-          keyExtractor={(item) => item.uuid}
-          renderItem={({ item }) => <CardPedido pedido={item} />}
-          contentContainerStyle={estilos.lista}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={atualizando}
-              onRefresh={aoAtualizar}
-              colors={[cores.green]}
-              tintColor={cores.green}
-            />
-          }
-        />
+        <View style={estilos.containerLista}>
+          {" "}
+          {/* usado para ativar o scroll */}
+          <FlatList
+            data={pedidos}
+            keyExtractor={(item) => item.uuid}
+            renderItem={({ item }) => <CardPedido pedido={item} />}
+            contentContainerStyle={estilos.lista}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={atualizando}
+                onRefresh={aoAtualizar}
+                colors={[cores.green]}
+                tintColor={cores.green}
+              />
+            }
+          />
+        </View>
       )}
     </SafeAreaView>
   );
@@ -175,6 +187,10 @@ const estilos = StyleSheet.create({
     fontWeight: "800",
     color: cores.gray900,
     letterSpacing: -0.3,
+  },
+
+  containerLista: {
+    flex: 1,
   },
 
   lista: {
